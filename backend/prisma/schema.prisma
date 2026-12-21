@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  INTERESTED
+  CONVERTED
+  LOST
+}
+
+enum LeadSource {
+  WEBSITE_FORM
+  CALL
+  EMAIL
+  REFERRAL
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STAFF)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  notes LeadNote[]
+
+  @@map("users")
+}
+
+model Website {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  url       String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  leads Lead[]
+
+  @@map("websites")
+}
+
+model Lead {
+  id           Int        @id @default(autoincrement())
+  name         String
+  phone        String
+  email        String?
+  status       LeadStatus @default(NEW)
+  source       LeadSource @default(WEBSITE_FORM)
+  followUpDate DateTime?
+  websiteId    Int
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  // Relations
+  website Website    @relation(fields: [websiteId], references: [id], onDelete: Restrict)
+  notes   LeadNote[]
+
+  @@index([status])
+  @@index([websiteId])
+  @@index([followUpDate])
+  @@map("leads")
+}
+
+model LeadNote {
+  id        Int      @id @default(autoincrement())
+  content   String
+  leadId    Int
+  authorId  Int?
+  createdAt DateTime @default(now())
+
+  // Relations
+  lead   Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([leadId])
+  @@map("lead_notes")
+}
