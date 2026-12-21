@@ -4,6 +4,7 @@ import { authenticate } from '../middlewares/auth.middleware.js';
 import { requireAdmin } from '../middlewares/role.middleware.js';
 import {
   getLeads,
+  exportLeadsCsv,
   getFollowUps,
   getLeadDetails,
   createLead,
@@ -18,6 +19,7 @@ const router = Router();
 
 router.get(ROUTES.LEADS.LIST, authenticate, getLeads);
 router.get(ROUTES.LEADS.FOLLOW_UPS_LIST, authenticate, getFollowUps);
+router.get(ROUTES.LEADS.EXPORT, authenticate, exportLeadsCsv);
 router.get(ROUTES.LEADS.BY_ID, authenticate, getLeadDetails);
 router.post(ROUTES.LEADS.CREATE, authenticate, createLead);
 router.patch(ROUTES.LEADS.BY_ID, authenticate, updateLead);

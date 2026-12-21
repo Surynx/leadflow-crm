@@ -5,6 +5,7 @@ import {
   getWebsitesRequest,
   updateWebsiteRequest,
 } from '@/services/website.service';
+import { DASHBOARD_QUERY_KEY } from '@/hooks/useDashboard';
 
 export const WEBSITES_QUERY_KEY = ['websites'];
 
@@ -22,6 +23,7 @@ export function useCreateWebsite() {
     mutationFn: createWebsiteRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -33,6 +35,7 @@ export function useUpdateWebsite() {
     mutationFn: updateWebsiteRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -44,6 +47,7 @@ export function useDeleteWebsite() {
     mutationFn: deleteWebsiteRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }

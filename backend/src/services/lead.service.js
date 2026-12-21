@@ -41,7 +41,7 @@ const LEAD_SELECT = {
   },
 };
 
-export const listLeads = async ({ search, status, source, websiteId } = {}) => {
+const buildLeadWhereClause = ({ search, status, source, websiteId } = {}) => {
   const where = {};
 
   if (status) where.status = status;
@@ -56,12 +56,15 @@ export const listLeads = async ({ search, status, source, websiteId } = {}) => {
     ];
   }
 
-  return prisma.lead.findMany({
-    where,
+  return where;
+};
+
+export const listLeads = async (filters = {}) =>
+  prisma.lead.findMany({
+    where: buildLeadWhereClause(filters),
     select: LEAD_SELECT,
     orderBy: { createdAt: 'desc' },
   });
-};
 
 export const createLead = async ({
   name,
