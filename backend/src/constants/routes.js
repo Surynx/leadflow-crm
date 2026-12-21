@@ -4,4 +4,9 @@ export const ROUTES = {
     BASE: '/health',
     CHECK: '/',
   },
+  AUTH: {
+    BASE: '/auth',
+    LOGIN: '/login',
+    LOGOUT: '/logout',
+  },
 };

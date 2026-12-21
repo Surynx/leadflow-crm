@@ -1,28 +1,39 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { api } from '@/services/api';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from '@/context/AuthContext';
+import { ProtectedRoute } from '@/components/ProtectedRoute';
+import { AppLayout } from '@/components/AppLayout';
+import { LoginPage } from '@/pages/LoginPage';
+import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { APP_ROUTES } from '@/constants/routes';
+import { ROLES } from '@/constants/roles';
 
 function App() {
-  const [status, setStatus] = useState(null);
-
-  const checkApi = async () => {
-    try {
-      const { data } = await api.get('/health');
-      setStatus(data.success ? 'API connected' : 'Unexpected response');
-    } catch {
-      setStatus('API unreachable');
-    }
-  };
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-      <div className="space-y-1">
-        <h1 className="text-3xl font-semibold tracking-tight">LeadFlow CRM</h1>
-        <p className="text-sm text-muted-foreground">Smart Lead Management, Simplified.</p>
-      </div>
-      <Button onClick={checkApi}>Check API Status</Button>
-      {status && <p className="text-sm text-muted-foreground">{status}</p>}
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path={APP_ROUTES.LOGIN} element={<LoginPage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AppLayout />}>
+              <Route path={APP_ROUTES.DASHBOARD} element={<PlaceholderPage title="Dashboard" />} />
+              <Route path={APP_ROUTES.LEADS} element={<PlaceholderPage title="Leads" />} />
+              <Route path={APP_ROUTES.FOLLOW_UPS} element={<PlaceholderPage title="Follow-ups" />} />
+
+              <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
+                <Route path={APP_ROUTES.WEBSITES} element={<PlaceholderPage title="Websites" />} />
+                <Route
+                  path={APP_ROUTES.USERS}
+                  element={<PlaceholderPage title="User Management" />}
+                />
+              </Route>
+            </Route>
+          </Route>
+
+          <Route path="*" element={<Navigate to={APP_ROUTES.DASHBOARD} replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
