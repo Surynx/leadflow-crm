@@ -25,4 +25,10 @@ export const ROUTES = {
     UPDATE_FOLLOW_UP: '/:id/follow-up',
     NOTES: '/:id/notes',
   },
+  USERS: {
+    BASE: '/users',
+    LIST: '/',
+    CREATE: '/',
+    BY_ID: '/:id',
+  },
 };

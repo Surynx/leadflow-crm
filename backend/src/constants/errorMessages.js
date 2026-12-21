@@ -37,4 +37,12 @@ export const ERROR_MESSAGES = {
     NOT_FOUND: 'Lead not found',
     NOTE_REQUIRED: 'Note content is required',
   },
+  USER: {
+    INVALID_ID: 'Invalid user ID',
+    NAME_REQUIRED: 'Name is required',
+    INVALID_EMAIL: 'Please provide a valid email address',
+    PASSWORD_MIN_LENGTH: 'Password must be at least 6 characters',
+    EMAIL_EXISTS: 'An account with this email already exists',
+    NOT_FOUND: 'Staff account not found',
+  },
 };
