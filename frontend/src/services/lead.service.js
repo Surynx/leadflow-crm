@@ -42,6 +42,11 @@ export const addLeadNoteRequest = async ({ id, content }) => {
   return data.data.note;
 };
 
+export const generateLeadSummaryRequest = async (id) => {
+  const { data } = await api.post(API_ROUTES.LEADS.summary(id));
+  return data.data;
+};
+
 export const updateLeadFollowUpRequest = async ({ id, followUpDate }) => {
   const { data } = await api.patch(API_ROUTES.LEADS.followUp(id), { followUpDate });
   return data.data.lead;

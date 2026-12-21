@@ -28,6 +28,7 @@ export const API_ROUTES = {
     status: (id) => `/leads/${id}/status`,
     followUp: (id) => `/leads/${id}/follow-up`,
     notes: (id) => `/leads/${id}/notes`,
+    summary: (id) => `/leads/${id}/summary`,
   },
   DASHBOARD: {
     BASE: '/dashboard',

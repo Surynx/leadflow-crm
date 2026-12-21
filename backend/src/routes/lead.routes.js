@@ -14,6 +14,7 @@ import {
   addLeadNote,
   deleteLead,
 } from '../controllers/lead.controller.js';
+import { summarizeLead } from '../controllers/ai.controller.js';
 
 const router = Router();
 
@@ -26,6 +27,7 @@ router.patch(ROUTES.LEADS.BY_ID, authenticate, updateLead);
 router.patch(ROUTES.LEADS.STATUS, authenticate, updateLeadStatus);
 router.patch(ROUTES.LEADS.UPDATE_FOLLOW_UP, authenticate, updateLeadFollowUp);
 router.post(ROUTES.LEADS.NOTES, authenticate, addLeadNote);
+router.post(ROUTES.LEADS.SUMMARY, authenticate, summarizeLead);
 router.delete(ROUTES.LEADS.BY_ID, authenticate, requireAdmin, deleteLead);
 
 export default router;

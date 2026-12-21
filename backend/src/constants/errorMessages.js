@@ -45,4 +45,9 @@ export const ERROR_MESSAGES = {
     EMAIL_EXISTS: 'An account with this email already exists',
     NOT_FOUND: 'Staff account not found',
   },
+  AI: {
+    NOT_CONFIGURED: 'AI summary is not configured on the server',
+    NO_NOTES: 'Add at least one note before generating an AI summary',
+    UNAVAILABLE: 'AI summary is currently unavailable. Please try again later.',
+  },
 };

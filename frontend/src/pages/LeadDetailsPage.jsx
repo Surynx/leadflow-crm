@@ -1,6 +1,14 @@
-import { useEffect, useState } from 'react';
+ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarClock, MessageSquarePlus, Pencil, Trash2, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  CalendarClock,
+  MessageSquarePlus,
+  Pencil,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { ROLES } from '@/constants/roles';
 import { APP_ROUTES } from '@/constants/routes';
@@ -20,6 +28,7 @@ import {
 import {
   useAddLeadNote,
   useDeleteLead,
+  useGenerateLeadSummary,
   useLeadDetails,
   useUpdateLead,
   useUpdateLeadFollowUp,
@@ -42,6 +51,7 @@ export function LeadDetailsPage() {
   const updateLeadStatus = useUpdateLeadStatus();
   const updateFollowUp = useUpdateLeadFollowUp();
   const addNote = useAddLeadNote();
+  const generateSummary = useGenerateLeadSummary();
   const deleteLead = useDeleteLead();
 
   const [editing, setEditing] = useState(false);
@@ -50,6 +60,8 @@ export function LeadDetailsPage() {
   const [followUpError, setFollowUpError] = useState('');
   const [noteContent, setNoteContent] = useState('');
   const [noteError, setNoteError] = useState('');
+  const [aiSummary, setAiSummary] = useState(null);
+  const [aiError, setAiError] = useState('');
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
   const todayKey = getTodayISTKey();
@@ -169,6 +181,18 @@ export function LeadDetailsPage() {
       setFeedback({ type: 'success', text: 'Note added.' });
     } catch (error) {
       setNoteError(error.response?.data?.message || 'Could not save note.');
+    }
+  };
+
+  const handleGenerateSummary = async () => {
+    setAiError('');
+    try {
+      const result = await generateSummary.mutateAsync(lead.id);
+      setAiSummary(result);
+    } catch (error) {
+      setAiError(
+        error.response?.data?.message || 'AI summary is currently unavailable. Please try again.',
+      );
     }
   };
 
@@ -363,6 +387,51 @@ export function LeadDetailsPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="size-4" />
+              AI Summary
+            </CardTitle>
+            <CardDescription>
+              Summarizes recent notes and suggests the next action without sending customer contact
+              details.
+            </CardDescription>
+          </div>
+          <Button
+            variant="outline"
+            onClick={handleGenerateSummary}
+            disabled={generateSummary.isPending || !lead.notes?.length}
+          >
+            <Sparkles className="size-4" />
+            {generateSummary.isPending ? 'Generating...' : 'Generate Summary'}
+          </Button>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          {!lead.notes?.length && (
+            <p className="text-muted-foreground">Add at least one note to generate a summary.</p>
+          )}
+          {aiError && (
+            <p className="rounded-md bg-destructive/10 px-3 py-2 text-destructive">{aiError}</p>
+          )}
+          {aiSummary && (
+            <div className="grid gap-4 rounded-md border bg-muted/20 p-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">Summary</p>
+                <p className="whitespace-pre-wrap text-foreground">{aiSummary.summary}</p>
+              </div>
+              <div>
+                <p className="mb-1 text-xs font-medium uppercase text-muted-foreground">
+                  Suggested Next Action
+                </p>
+                <p className="whitespace-pre-wrap text-foreground">{aiSummary.nextAction}</p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

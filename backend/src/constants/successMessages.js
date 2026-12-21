@@ -7,4 +7,7 @@ export const SUCCESS_MESSAGES = {
   DASHBOARD: {
     RETRIEVED: 'Dashboard summary retrieved successfully',
   },
+  AI: {
+    SUMMARY_GENERATED: 'AI summary generated successfully',
+  },
 };
