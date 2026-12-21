@@ -14,4 +14,12 @@ export const ERROR_MESSAGES = {
     ADMIN_REQUIRED: 'Admin access required',
     STAFF_REQUIRED: 'Staff access required',
   },
+  WEBSITE: {
+    INVALID_ID: 'Invalid website ID',
+    NAME_REQUIRED: 'Website name is required',
+    INVALID_URL: 'Please provide a valid URL (http:// or https://)',
+    NOT_FOUND: 'Website not found',
+    ALREADY_EXISTS: 'A website with this name already exists',
+    HAS_LEADS: 'Cannot delete website with existing leads. Deactivate it instead.',
+  },
 };

@@ -9,4 +9,10 @@ export const ROUTES = {
     LOGIN: '/login',
     LOGOUT: '/logout',
   },
+  WEBSITES: {
+    BASE: '/websites',
+    LIST: '/',
+    CREATE: '/',
+    BY_ID: '/:id',
+  },
 };

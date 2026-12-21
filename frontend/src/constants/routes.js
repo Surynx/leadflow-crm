@@ -14,4 +14,8 @@ export const API_ROUTES = {
     LOGIN: '/auth/login',
     LOGOUT: '/auth/logout',
   },
+  WEBSITES: {
+    BASE: '/websites',
+    byId: (id) => `/websites/${id}`,
+  },
 };
