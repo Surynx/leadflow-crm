@@ -8,6 +8,7 @@ import { LeadsPage } from '@/pages/LeadsPage';
 import { LeadDetailsPage } from '@/pages/LeadDetailsPage';
 import { FollowUpsPage } from '@/pages/FollowUpsPage';
 import { WebsitesPage } from '@/pages/WebsitesPage';
+import { UsersPage } from '@/pages/UsersPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { APP_ROUTES } from '@/constants/routes';
 import { ROLES } from '@/constants/roles';
@@ -38,10 +39,7 @@ function App() {
 
                 <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
                   <Route path={APP_ROUTES.WEBSITES} element={<WebsitesPage />} />
-                  <Route
-                    path={APP_ROUTES.USERS}
-                    element={<PlaceholderPage title="User Management" />}
-                  />
+                  <Route path={APP_ROUTES.USERS} element={<UsersPage />} />
                 </Route>
               </Route>
             </Route>

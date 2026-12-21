@@ -28,4 +28,8 @@ export const API_ROUTES = {
     followUp: (id) => `/leads/${id}/follow-up`,
     notes: (id) => `/leads/${id}/notes`,
   },
+  USERS: {
+    BASE: '/users',
+    byId: (id) => `/users/${id}`,
+  },
 };
