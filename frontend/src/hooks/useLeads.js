@@ -11,6 +11,7 @@ import {
   updateLeadStatusRequest,
 } from '@/services/lead.service';
 import { WEBSITES_QUERY_KEY } from '@/hooks/useWebsites';
+import { DASHBOARD_QUERY_KEY } from '@/hooks/useDashboard';
 
 export const LEADS_QUERY_KEY = ['leads'];
 export const LEAD_DETAILS_QUERY_KEY = (id) => ['lead', String(id)];
@@ -47,6 +48,7 @@ export function useCreateLead() {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -61,6 +63,7 @@ export function useUpdateLead() {
       queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -74,6 +77,7 @@ export function useUpdateLeadStatus() {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
       queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -87,6 +91,7 @@ export function useUpdateLeadFollowUp() {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
       queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }
@@ -111,6 +116,7 @@ export function useDeleteLead() {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEY });
     },
   });
 }

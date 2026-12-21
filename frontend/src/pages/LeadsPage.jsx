@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Download, Eye, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDebounce } from '@/hooks/useDebounce';
+import { exportLeadsCsvRequest } from '@/services/lead.service';
 import { ROLES } from '@/constants/roles';
 import { APP_ROUTES } from '@/constants/routes';
 import { formatISTDate } from '@/utils/date';
@@ -41,6 +42,7 @@ export function LeadsPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingLead, setEditingLead] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  const [isExporting, setIsExporting] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
   const filters = {
@@ -129,6 +131,18 @@ export function LeadsPage() {
     }
   };
 
+  const handleExportCsv = async () => {
+    setIsExporting(true);
+    setFeedback({ type: '', text: '' });
+    try {
+      await exportLeadsCsvRequest(filters);
+    } catch {
+      setFeedback({ type: 'error', text: 'Could not export leads CSV.' });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const isSaving = createLead.isPending || updateLead.isPending;
 
   return (
@@ -140,10 +154,16 @@ export function LeadsPage() {
             Track enquiries from websites, phone calls, emails, and referrals.
           </p>
         </div>
-        <Button onClick={openAddForm}>
-          <Plus className="size-4" />
-          Add Lead
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleExportCsv} disabled={isExporting}>
+            <Download className="size-4" />
+            {isExporting ? 'Exporting...' : 'Export CSV'}
+          </Button>
+          <Button onClick={openAddForm}>
+            <Plus className="size-4" />
+            Add Lead
+          </Button>
+        </div>
       </div>
 
       {feedback.text && (

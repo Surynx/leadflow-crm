@@ -51,3 +51,29 @@ export const getFollowUpsRequest = async () => {
   const { data } = await api.get(API_ROUTES.LEADS.FOLLOW_UPS);
   return data.data;
 };
+
+export const exportLeadsCsvRequest = async (filters = {}) => {
+  const params = {};
+  if (filters.search) params.search = filters.search;
+  if (filters.status) params.status = filters.status;
+  if (filters.source) params.source = filters.source;
+  if (filters.websiteId) params.websiteId = filters.websiteId;
+
+  const response = await api.get(API_ROUTES.LEADS.EXPORT, {
+    params,
+    responseType: 'blob',
+  });
+
+  const contentDisposition = response.headers['content-disposition'] || '';
+  const filenameMatch = /filename="([^"]+)"/.exec(contentDisposition);
+  const filename = filenameMatch?.[1] || 'leadflow-leads.csv';
+
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};

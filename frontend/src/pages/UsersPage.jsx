@@ -10,19 +10,31 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-const createStaffSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
+const createStaffSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Name is required'),
+    email: z.string().trim().email('Enter a valid email address'),
+    password: z.string().min(6, 'Password must be at least 6 characters'),
+    confirmPassword: z.string().min(1, 'Please confirm the password'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
-const editStaffSchema = z.object({
-  name: z.string().trim().min(1, 'Name is required'),
-  email: z.string().trim().email('Enter a valid email address'),
-  password: z
-    .string()
-    .refine((val) => val === '' || val.length >= 6, 'Password must be at least 6 characters'),
-});
+const editStaffSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Name is required'),
+    email: z.string().trim().email('Enter a valid email address'),
+    password: z
+      .string()
+      .refine((val) => val === '' || val.length >= 6, 'Password must be at least 6 characters'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
 
 export function UsersPage() {
   const { data: users = [], isLoading, isError } = useStaffUsers();
@@ -32,6 +44,7 @@ export function UsersPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', text: '' });
 
   const isEditing = Boolean(editingUser);
@@ -43,13 +56,14 @@ export function UsersPage() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(isEditing ? editStaffSchema : createStaffSchema),
-    defaultValues: { name: '', email: '', password: '' },
+    defaultValues: { name: '', email: '', password: '', confirmPassword: '' },
   });
 
   const openAddForm = () => {
     setEditingUser(null);
     setShowPassword(false);
-    reset({ name: '', email: '', password: '' });
+    setShowConfirmPassword(false);
+    reset({ name: '', email: '', password: '', confirmPassword: '' });
     setFeedback({ type: '', text: '' });
     setFormOpen(true);
   };
@@ -57,7 +71,8 @@ export function UsersPage() {
   const openEditForm = (staff) => {
     setEditingUser(staff);
     setShowPassword(false);
-    reset({ name: staff.name, email: staff.email, password: '' });
+    setShowConfirmPassword(false);
+    reset({ name: staff.name, email: staff.email, password: '', confirmPassword: '' });
     setFeedback({ type: '', text: '' });
     setFormOpen(true);
   };
@@ -66,7 +81,8 @@ export function UsersPage() {
     setFormOpen(false);
     setEditingUser(null);
     setShowPassword(false);
-    reset({ name: '', email: '', password: '' });
+    setShowConfirmPassword(false);
+    reset({ name: '', email: '', password: '', confirmPassword: '' });
   };
 
   const onSubmit = async (values) => {
@@ -83,7 +99,11 @@ export function UsersPage() {
         await updateUser.mutateAsync(payload);
         setFeedback({ type: 'success', text: 'Staff account updated.' });
       } else {
-        await createUser.mutateAsync(values);
+        await createUser.mutateAsync({
+          name: values.name,
+          email: values.email,
+          password: values.password,
+        });
         setFeedback({ type: 'success', text: 'Staff account created.' });
       }
       closeForm();
@@ -155,7 +175,7 @@ export function UsersPage() {
           <CardContent>
             <form
               onSubmit={handleSubmit(onSubmit)}
-              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="grid gap-4 sm:grid-cols-2"
               noValidate
             >
               <div className="space-y-2">
@@ -209,7 +229,39 @@ export function UsersPage() {
                 )}
               </div>
 
-              <div className="flex gap-2 sm:col-span-2 lg:col-span-3">
+              <div className="space-y-2">
+                <Label htmlFor="staff-confirm-password">
+                  {isEditing ? 'Confirm New Password' : 'Confirm Password *'}
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="staff-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder={isEditing ? 'Repeat new password' : 'Re-enter password'}
+                    className="pr-10"
+                    aria-invalid={Boolean(errors.confirmPassword)}
+                    {...register('confirmPassword')}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="size-4" />
+                    ) : (
+                      <Eye className="size-4" />
+                    )}
+                  </button>
+                </div>
+                {errors.confirmPassword && (
+                  <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>
+                )}
+              </div>
+
+              <div className="flex gap-2 sm:col-span-2">
                 <Button type="submit" disabled={isSaving}>
                   {isSaving ? 'Saving...' : isEditing ? 'Save Changes' : 'Create Staff Account'}
                 </Button>

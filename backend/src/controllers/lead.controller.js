@@ -4,7 +4,8 @@ import { ERROR_MESSAGES } from '../constants/errorMessages.js';
 import { LEAD_SOURCE_VALUES, LEAD_STATUS_VALUES, PHONE_REGEX } from '../constants/leads.js';
 import { sendResponse } from '../utils/response.js';
 import { AppError } from '../utils/appError.js';
-import { isPastDate, parseValidDate } from '../utils/date.js';
+import { isPastDate, parseValidDate, getTodayDateKey, toDateKey } from '../utils/date.js';
+import { buildCsv } from '../utils/csv.js';
 import {
   listLeads,
   getLeadById,
@@ -137,6 +138,53 @@ export const getLeads = async (req, res) => {
     message: 'Leads retrieved successfully',
     data: { leads },
   });
+};
+
+const CSV_HEADERS = [
+  'ID',
+  'Name',
+  'Phone',
+  'Email',
+  'Website',
+  'Source',
+  'Status',
+  'Follow-up Date (IST)',
+  'Created Date (IST)',
+];
+
+export const exportLeadsCsv = async (req, res) => {
+  const rawQuery = {
+    search: req.query.search || undefined,
+    status: req.query.status || undefined,
+    source: req.query.source || undefined,
+    websiteId: req.query.websiteId || undefined,
+  };
+
+  const parsed = listLeadsQuerySchema.safeParse(rawQuery);
+  if (!parsed.success) {
+    throw new AppError(parsed.error.issues[0].message, HTTP_STATUS.BAD_REQUEST);
+  }
+
+  const leads = await listLeads(parsed.data);
+
+  const rows = leads.map((lead) => [
+    lead.id,
+    lead.name,
+    lead.phone,
+    lead.email || '',
+    lead.website?.name || '',
+    lead.source,
+    lead.status,
+    lead.followUpDate ? toDateKey(lead.followUpDate) : '',
+    toDateKey(lead.createdAt),
+  ]);
+
+  const csvContent = buildCsv(CSV_HEADERS, rows);
+  const filename = `leadflow-leads-${getTodayDateKey()}.csv`;
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  return res.status(HTTP_STATUS.OK).send(csvContent);
 };
 
 export const createLead = async (req, res) => {

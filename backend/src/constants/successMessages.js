@@ -4,4 +4,7 @@ export const SUCCESS_MESSAGES = {
     CREATED: 'Staff account created successfully',
     UPDATED: 'Staff account updated successfully',
   },
+  DASHBOARD: {
+    RETRIEVED: 'Dashboard summary retrieved successfully',
+  },
 };
