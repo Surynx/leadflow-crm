@@ -1,19 +1,40 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  addLeadNoteRequest,
   createLeadRequest,
   deleteLeadRequest,
+  getFollowUpsRequest,
+  getLeadDetailsRequest,
   getLeadsRequest,
+  updateLeadFollowUpRequest,
   updateLeadRequest,
   updateLeadStatusRequest,
 } from '@/services/lead.service';
 import { WEBSITES_QUERY_KEY } from '@/hooks/useWebsites';
 
 export const LEADS_QUERY_KEY = ['leads'];
+export const LEAD_DETAILS_QUERY_KEY = (id) => ['lead', String(id)];
+export const FOLLOW_UPS_QUERY_KEY = ['follow-ups'];
 
 export function useLeads(filters = {}) {
   return useQuery({
     queryKey: [...LEADS_QUERY_KEY, filters],
     queryFn: () => getLeadsRequest(filters),
+  });
+}
+
+export function useLeadDetails(id) {
+  return useQuery({
+    queryKey: LEAD_DETAILS_QUERY_KEY(id),
+    queryFn: () => getLeadDetailsRequest(id),
+    enabled: Boolean(id),
+  });
+}
+
+export function useFollowUps() {
+  return useQuery({
+    queryKey: FOLLOW_UPS_QUERY_KEY,
+    queryFn: getFollowUpsRequest,
   });
 }
 
@@ -25,6 +46,7 @@ export function useCreateLead() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
     },
   });
 }
@@ -34,9 +56,11 @@ export function useUpdateLead() {
 
   return useMutation({
     mutationFn: updateLeadRequest,
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
     },
   });
 }
@@ -46,8 +70,34 @@ export function useUpdateLeadStatus() {
 
   return useMutation({
     mutationFn: updateLeadStatusRequest,
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+    },
+  });
+}
+
+export function useUpdateLeadFollowUp() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: updateLeadFollowUpRequest,
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
+    },
+  });
+}
+
+export function useAddLeadNote() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: addLeadNoteRequest,
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
     },
   });
 }
@@ -60,6 +110,7 @@ export function useDeleteLead() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: LEADS_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: WEBSITES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: FOLLOW_UPS_QUERY_KEY });
     },
   });
 }

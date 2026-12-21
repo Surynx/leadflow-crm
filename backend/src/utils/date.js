@@ -1,4 +1,13 @@
+export const IST_TIMEZONE = 'Asia/Kolkata';
+
 const DATE_ONLY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+const istDateFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: IST_TIMEZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
 export const parseValidDate = (value) => {
   const dateOnlyMatch = DATE_ONLY_REGEX.exec(value);
@@ -24,19 +33,13 @@ export const parseValidDate = (value) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-export const toDateKey = (date) => {
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
+export const toDateKey = (date) => istDateFormatter.format(date);
 
-export const getTodayDateKey = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
+export const getTodayDateKey = () => istDateFormatter.format(new Date());
 
 export const isPastDate = (date) => toDateKey(date) < getTodayDateKey();
+
+export const getISTDayBounds = (dateKey = getTodayDateKey()) => ({
+  startOfDay: new Date(`${dateKey}T00:00:00.000+05:30`),
+  endOfDay: new Date(`${dateKey}T23:59:59.999+05:30`),
+});

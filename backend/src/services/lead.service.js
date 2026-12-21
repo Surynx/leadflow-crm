@@ -2,7 +2,24 @@ import { prisma } from '../config/prisma.js';
 import { HTTP_STATUS } from '../constants/httpStatus.js';
 import { ERROR_MESSAGES } from '../constants/errorMessages.js';
 import { AppError } from '../utils/appError.js';
-import { isPastDate, toDateKey } from '../utils/date.js';
+import { getISTDayBounds, getTodayDateKey, isPastDate, toDateKey } from '../utils/date.js';
+
+const CLOSED_LEAD_STATUSES = ['CONVERTED', 'LOST'];
+
+const NOTE_SELECT = {
+  id: true,
+  content: true,
+  leadId: true,
+  authorId: true,
+  createdAt: true,
+  author: {
+    select: {
+      id: true,
+      name: true,
+      role: true,
+    },
+  },
+};
 
 const LEAD_SELECT = {
   id: true,
@@ -155,4 +172,115 @@ export const deleteLead = async (id) => {
   }
 
   await prisma.lead.delete({ where: { id } });
+};
+
+export const getLeadById = async (id) => {
+  const lead = await prisma.lead.findUnique({
+    where: { id },
+    select: {
+      ...LEAD_SELECT,
+      notes: {
+        select: NOTE_SELECT,
+        orderBy: { createdAt: 'desc' },
+      },
+    },
+  });
+
+  if (!lead) {
+    throw new AppError(ERROR_MESSAGES.LEAD.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+  }
+
+  return lead;
+};
+
+export const addLeadNote = async ({ leadId, authorId, content }) => {
+  const existingLead = await prisma.lead.findUnique({
+    where: { id: leadId },
+    select: { id: true },
+  });
+
+  if (!existingLead) {
+    throw new AppError(ERROR_MESSAGES.LEAD.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+  }
+
+  return prisma.lead.update({
+    where: { id: leadId },
+    data: {
+      notes: {
+        create: {
+          content,
+          authorId,
+        },
+      },
+    },
+    select: {
+      notes: {
+        select: NOTE_SELECT,
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
+    },
+  }).then((result) => result.notes[0]);
+};
+
+export const updateLeadFollowUp = async (id, followUpDate) => {
+  const existingLead = await prisma.lead.findUnique({
+    where: { id },
+    select: { id: true, followUpDate: true },
+  });
+
+  if (!existingLead) {
+    throw new AppError(ERROR_MESSAGES.LEAD.NOT_FOUND, HTTP_STATUS.NOT_FOUND);
+  }
+
+  if (followUpDate) {
+    const existingKey = existingLead.followUpDate ? toDateKey(existingLead.followUpDate) : null;
+    const nextKey = toDateKey(followUpDate);
+    if (nextKey !== existingKey && isPastDate(followUpDate)) {
+      throw new AppError(ERROR_MESSAGES.LEAD.FOLLOW_UP_DATE_IN_PAST, HTTP_STATUS.BAD_REQUEST);
+    }
+  }
+
+  return prisma.lead.update({
+    where: { id },
+    data: { followUpDate },
+    select: LEAD_SELECT,
+  });
+};
+
+export const listFollowUps = async () => {
+  const todayKey = getTodayDateKey();
+  const { startOfDay, endOfDay } = getISTDayBounds(todayKey);
+
+  const [overdue, today] = await Promise.all([
+    prisma.lead.findMany({
+      where: {
+        followUpDate: { lt: startOfDay },
+        status: { notIn: CLOSED_LEAD_STATUSES },
+      },
+      select: LEAD_SELECT,
+      orderBy: { followUpDate: 'asc' },
+    }),
+    prisma.lead.findMany({
+      where: {
+        followUpDate: {
+          gte: startOfDay,
+          lte: endOfDay,
+        },
+        status: { notIn: CLOSED_LEAD_STATUSES },
+      },
+      select: LEAD_SELECT,
+      orderBy: { followUpDate: 'asc' },
+    }),
+  ]);
+
+  return {
+    dateKey: todayKey,
+    overdue,
+    today,
+    counts: {
+      overdue: overdue.length,
+      today: today.length,
+    },
+  };
 };

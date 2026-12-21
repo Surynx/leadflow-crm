@@ -4,6 +4,8 @@ export const APP_ROUTES = {
   LOGIN: '/login',
   DASHBOARD: '/',
   LEADS: '/leads',
+  LEAD_DETAILS: '/leads/:id',
+  leadDetails: (id) => `/leads/${id}`,
   FOLLOW_UPS: '/follow-ups',
   WEBSITES: '/websites',
   USERS: '/users',
@@ -20,7 +22,10 @@ export const API_ROUTES = {
   },
   LEADS: {
     BASE: '/leads',
+    FOLLOW_UPS: '/leads/follow-ups',
     byId: (id) => `/leads/${id}`,
     status: (id) => `/leads/${id}/status`,
+    followUp: (id) => `/leads/${id}/follow-up`,
+    notes: (id) => `/leads/${id}/notes`,
   },
 };
