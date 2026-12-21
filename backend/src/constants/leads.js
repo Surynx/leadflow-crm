@@ -1,0 +1,5 @@
+export const LEAD_STATUS_VALUES = ['NEW', 'CONTACTED', 'INTERESTED', 'CONVERTED', 'LOST'];
+
+export const LEAD_SOURCE_VALUES = ['WEBSITE_FORM', 'CALL', 'EMAIL', 'REFERRAL'];
+
+export const PHONE_REGEX = /^\d{10}$/;
