@@ -9,7 +9,7 @@ Smart Lead Management, Simplified.
 - **Authentication & RBAC:** Email/password login with `bcrypt` password hashing, `httpOnly` cookie-based JWT auth, and Admin/Staff role protection.
 - **Dashboard:** Total leads, today's follow-up count (IST), leads by website, and leads by status with Recharts bar charts.
 - **Lead Management:** Create, edit, search (debounced), filter (website, status, source), inline status updates, Admin-only deletion, and safe CSV export (protected against CSV formula injection).
-- **Lead Details & Historical Notes:** Full lead profile, quick status updates, next follow-up scheduling, and permanent notes with author and IST timestamps.
+- **Lead Details & Historical Notes:** Full lead profile, quick status updates, next follow-up scheduling, AI lead summary & next-action suggestion (Gemini, no customer PII sent, graceful fallback when unavailable), and permanent notes with author and IST timestamps.
 - **Follow-ups:** Overdue (highlighted in red) and today's scheduled follow-ups computed using `Asia/Kolkata` (IST) day boundaries, with quick status updates and rescheduling.
 - **Websites (Admin-only):** Add, edit, activate/deactivate, and delete websites (blocked when leads exist). Newly added websites automatically appear in dropdowns, filters, dashboard, and exports.
 - **User Management (Admin-only):** Add, edit, reset passwords, and activate/deactivate staff accounts.
@@ -19,7 +19,7 @@ Smart Lead Management, Simplified.
 JavaScript only (ES6+, no TypeScript) in a monorepo with `frontend/` and `backend/`.
 
 - **Frontend:** React, Vite, Tailwind CSS v4, shadcn/ui, TanStack Query, Axios, React Router DOM, React Hook Form, Zod, Recharts, Lucide React
-- **Backend:** Node.js, Express 5 (ESM), PostgreSQL, Prisma ORM (`v6.19.3`), JWT (`httpOnly` cookie), bcrypt, Zod, Helmet, CORS, cookie-parser
+- **Backend:** Node.js, Express 5 (ESM), PostgreSQL, Prisma ORM (`v6.19.3`), JWT (`httpOnly` cookie), bcrypt, Zod, Google Gemini (`@google/genai`), Helmet, CORS, cookie-parser
 
 ## Project Structure
 
@@ -111,6 +111,8 @@ CLIENT_URL=http://localhost:5173
 DATABASE_URL="postgresql://user:password@localhost:5432/leadflow?schema=public"
 JWT_SECRET=your-strong-secret-here
 JWT_EXPIRES_IN=1d
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Update `frontend/.env` (make sure the port matches `PORT` in `backend/.env`):
@@ -191,6 +193,7 @@ Runs at `http://localhost:5173`.
 | `PATCH` | `/api/leads/:id/status` | Authenticated | Update lead status |
 | `PATCH` | `/api/leads/:id/follow-up` | Authenticated | Schedule / clear next follow-up date (IST) |
 | `POST` | `/api/leads/:id/notes` | Authenticated | Add permanent historical note |
+| `POST` | `/api/leads/:id/summary` | Authenticated | Generate AI summary & next action from recent notes |
 | `DELETE` | `/api/leads/:id` | Admin | Delete lead |
 | `GET` | `/api/users` | Admin | List staff accounts |
 | `POST` | `/api/users` | Admin | Create staff account |

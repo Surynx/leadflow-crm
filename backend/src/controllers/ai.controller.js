@@ -27,7 +27,6 @@ const formatNotesForAi = (notes) =>
     .slice(0, MAX_NOTES_LENGTH);
 
 export const summarizeLead = async (req, res) => {
-  console.log("hitted");
   const leadId = parseLeadId(req.params.id);
 
   const lead = await prisma.lead.findUnique({
