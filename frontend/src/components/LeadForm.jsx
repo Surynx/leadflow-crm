@@ -7,29 +7,12 @@ import {
   LEAD_STATUS_OPTIONS,
   PHONE_REGEX,
 } from '@/constants/leads';
+import { getTodayISTKey, isValidCalendarDate, toISTDateKey } from '@/utils/date';
 import { WebsiteSelect } from '@/components/WebsiteSelect';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-
-const getTodayInputValue = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
-
-const isValidCalendarDate = (value) => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(year, month - 1, day);
-  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
-};
 
 const createLeadFormSchema = (existingFollowUpDate) =>
   z.object({
@@ -53,20 +36,18 @@ const createLeadFormSchema = (existingFollowUpDate) =>
       )
       .refine(
         (value) =>
-          value === '' || value === existingFollowUpDate || value >= getTodayInputValue(),
+          value === '' || value === existingFollowUpDate || value >= getTodayISTKey(),
         'Follow-up date cannot be in the past',
       ),
   });
-
-const toDateInputValue = (value) => (value ? new Date(value).toISOString().slice(0, 10) : '');
 
 const selectClassName =
   'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
 export function LeadForm({ initialLead, isSubmitting, onSubmit, onCancel }) {
   const isEditing = Boolean(initialLead);
-  const existingFollowUpDate = toDateInputValue(initialLead?.followUpDate);
-  const today = getTodayInputValue();
+  const existingFollowUpDate = toISTDateKey(initialLead?.followUpDate);
+  const today = getTodayISTKey();
 
   const {
     register,
@@ -95,7 +76,7 @@ export function LeadForm({ initialLead, isSubmitting, onSubmit, onCancel }) {
         websiteId: String(initialLead.websiteId),
         source: initialLead.source,
         status: initialLead.status,
-        followUpDate: toDateInputValue(initialLead.followUpDate),
+        followUpDate: toISTDateKey(initialLead.followUpDate),
       });
     } else {
       reset({

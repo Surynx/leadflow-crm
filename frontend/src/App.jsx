@@ -5,6 +5,8 @@ import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/AppLayout';
 import { LoginPage } from '@/pages/LoginPage';
 import { LeadsPage } from '@/pages/LeadsPage';
+import { LeadDetailsPage } from '@/pages/LeadDetailsPage';
+import { FollowUpsPage } from '@/pages/FollowUpsPage';
 import { WebsitesPage } from '@/pages/WebsitesPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { APP_ROUTES } from '@/constants/routes';
@@ -31,10 +33,8 @@ function App() {
               <Route element={<AppLayout />}>
                 <Route path={APP_ROUTES.DASHBOARD} element={<PlaceholderPage title="Dashboard" />} />
                 <Route path={APP_ROUTES.LEADS} element={<LeadsPage />} />
-                <Route
-                  path={APP_ROUTES.FOLLOW_UPS}
-                  element={<PlaceholderPage title="Follow-ups" />}
-                />
+                <Route path={APP_ROUTES.LEAD_DETAILS} element={<LeadDetailsPage />} />
+                <Route path={APP_ROUTES.FOLLOW_UPS} element={<FollowUpsPage />} />
 
                 <Route element={<ProtectedRoute allowedRoles={[ROLES.ADMIN]} />}>
                   <Route path={APP_ROUTES.WEBSITES} element={<WebsitesPage />} />

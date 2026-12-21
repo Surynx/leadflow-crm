@@ -7,9 +7,13 @@ import { AppError } from '../utils/appError.js';
 import { isPastDate, parseValidDate } from '../utils/date.js';
 import {
   listLeads,
+  getLeadById,
   createLead as createLeadRecord,
   updateLead as updateLeadRecord,
   updateLeadStatus as updateLeadStatusRecord,
+  updateLeadFollowUp as updateLeadFollowUpRecord,
+  addLeadNote as addLeadNoteRecord,
+  listFollowUps,
   deleteLead as deleteLeadRecord,
 } from '../services/lead.service.js';
 
@@ -71,6 +75,27 @@ const updateLeadSchema = z.object({
 
 const updateStatusSchema = z.object({
   status: z.enum(LEAD_STATUS_VALUES, { message: ERROR_MESSAGES.LEAD.INVALID_STATUS }),
+});
+
+const updateFollowUpSchema = z.object({
+  followUpDate: z
+    .union([z.string().trim(), z.null()])
+    .transform((value, ctx) => {
+      if (value === null || value === '') return null;
+      const parsedDate = parseValidDate(value);
+      if (!parsedDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: ERROR_MESSAGES.LEAD.INVALID_FOLLOW_UP_DATE,
+        });
+        return z.NEVER;
+      }
+      return parsedDate;
+    }),
+});
+
+const createNoteSchema = z.object({
+  content: z.string().trim().min(1, ERROR_MESSAGES.LEAD.NOTE_REQUIRED),
 });
 
 const listLeadsQuerySchema = z.object({
@@ -172,5 +197,62 @@ export const deleteLead = async (req, res) => {
   return sendResponse(res, {
     statusCode: HTTP_STATUS.OK,
     message: 'Lead deleted successfully',
+  });
+};
+
+export const getLeadDetails = async (req, res) => {
+  const id = parseIdParam(req.params.id);
+  const lead = await getLeadById(id);
+
+  return sendResponse(res, {
+    statusCode: HTTP_STATUS.OK,
+    message: 'Lead details retrieved successfully',
+    data: { lead },
+  });
+};
+
+export const addLeadNote = async (req, res) => {
+  const leadId = parseIdParam(req.params.id);
+  const parsed = createNoteSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError(parsed.error.issues[0].message, HTTP_STATUS.BAD_REQUEST);
+  }
+
+  const note = await addLeadNoteRecord({
+    leadId,
+    authorId: req.user.id,
+    content: parsed.data.content,
+  });
+
+  return sendResponse(res, {
+    statusCode: HTTP_STATUS.CREATED,
+    message: 'Note added successfully',
+    data: { note },
+  });
+};
+
+export const updateLeadFollowUp = async (req, res) => {
+  const id = parseIdParam(req.params.id);
+  const parsed = updateFollowUpSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError(parsed.error.issues[0].message, HTTP_STATUS.BAD_REQUEST);
+  }
+
+  const lead = await updateLeadFollowUpRecord(id, parsed.data.followUpDate);
+
+  return sendResponse(res, {
+    statusCode: HTTP_STATUS.OK,
+    message: 'Follow-up date updated successfully',
+    data: { lead },
+  });
+};
+
+export const getFollowUps = async (req, res) => {
+  const followUps = await listFollowUps();
+
+  return sendResponse(res, {
+    statusCode: HTTP_STATUS.OK,
+    message: 'Follow-ups retrieved successfully',
+    data: followUps,
   });
 };

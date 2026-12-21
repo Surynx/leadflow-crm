@@ -35,5 +35,6 @@ export const ERROR_MESSAGES = {
     INVALID_FOLLOW_UP_DATE: 'Invalid follow-up date',
     FOLLOW_UP_DATE_IN_PAST: 'Follow-up date cannot be in the past',
     NOT_FOUND: 'Lead not found',
+    NOTE_REQUIRED: 'Note content is required',
   },
 };

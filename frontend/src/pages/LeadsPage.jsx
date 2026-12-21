@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Eye, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useDebounce } from '@/hooks/useDebounce';
 import { ROLES } from '@/constants/roles';
+import { APP_ROUTES } from '@/constants/routes';
+import { formatISTDate } from '@/utils/date';
 import {
   LEAD_SOURCE_LABELS,
   LEAD_SOURCE_OPTIONS,
@@ -21,15 +24,6 @@ import { WebsiteSelect } from '@/components/WebsiteSelect';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-
-const formatDate = (value) => {
-  if (!value) return '—';
-  return new Date(value).toLocaleDateString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-};
 
 const filterSelectClassName =
   'flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
@@ -270,7 +264,14 @@ export function LeadsPage() {
 
                     return (
                       <tr key={lead.id} className="hover:bg-muted/20">
-                        <td className="px-4 py-3 font-medium">{lead.name}</td>
+                        <td className="px-4 py-3 font-medium">
+                          <Link
+                            to={APP_ROUTES.leadDetails(lead.id)}
+                            className="underline-offset-4 hover:underline"
+                          >
+                            {lead.name}
+                          </Link>
+                        </td>
                         <td className="px-4 py-3">
                           <div>{lead.phone}</div>
                           {lead.email && (
@@ -299,7 +300,7 @@ export function LeadsPage() {
                           </select>
                         </td>
                         <td className="px-4 py-3 text-muted-foreground">
-                          {formatDate(lead.followUpDate)}
+                          {formatISTDate(lead.followUpDate)}
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex items-center justify-end gap-2">
@@ -324,6 +325,16 @@ export function LeadsPage() {
                               </>
                             ) : (
                               <>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  asChild
+                                  aria-label={`View ${lead.name}`}
+                                >
+                                  <Link to={APP_ROUTES.leadDetails(lead.id)}>
+                                    <Eye className="size-4" />
+                                  </Link>
+                                </Button>
                                 <Button
                                   size="icon"
                                   variant="ghost"

@@ -31,3 +31,23 @@ export const deleteLeadRequest = async (id) => {
   const { data } = await api.delete(API_ROUTES.LEADS.byId(id));
   return data;
 };
+
+export const getLeadDetailsRequest = async (id) => {
+  const { data } = await api.get(API_ROUTES.LEADS.byId(id));
+  return data.data.lead;
+};
+
+export const addLeadNoteRequest = async ({ id, content }) => {
+  const { data } = await api.post(API_ROUTES.LEADS.notes(id), { content });
+  return data.data.note;
+};
+
+export const updateLeadFollowUpRequest = async ({ id, followUpDate }) => {
+  const { data } = await api.patch(API_ROUTES.LEADS.followUp(id), { followUpDate });
+  return data.data.lead;
+};
+
+export const getFollowUpsRequest = async () => {
+  const { data } = await api.get(API_ROUTES.LEADS.FOLLOW_UPS);
+  return data.data;
+};
