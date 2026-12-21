@@ -3,6 +3,7 @@ import {
   addLeadNoteRequest,
   createLeadRequest,
   deleteLeadRequest,
+  generateLeadSummaryRequest,
   getFollowUpsRequest,
   getLeadDetailsRequest,
   getLeadsRequest,
@@ -104,6 +105,12 @@ export function useAddLeadNote() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: LEAD_DETAILS_QUERY_KEY(variables.id) });
     },
+  });
+}
+
+export function useGenerateLeadSummary() {
+  return useMutation({
+    mutationFn: generateLeadSummaryRequest,
   });
 }
 
