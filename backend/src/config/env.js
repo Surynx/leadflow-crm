@@ -1,0 +1,11 @@
+import dotenv from 'dotenv';
+
+ dotenv.config({ quiet: true });
+
+export const env = {
+  port: Number(process.env.PORT),
+  nodeEnv: process.env.NODE_ENV,
+  clientUrl: process.env.CLIENT_URL,
+  databaseUrl: process.env.DATABASE_URL,
+  jwtSecret: process.env.JWT_SECRET,
+};
