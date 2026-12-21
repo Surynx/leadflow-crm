@@ -4,6 +4,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { ProtectedRoute } from '@/components/ProtectedRoute';
 import { AppLayout } from '@/components/AppLayout';
 import { LoginPage } from '@/pages/LoginPage';
+import { LeadsPage } from '@/pages/LeadsPage';
 import { WebsitesPage } from '@/pages/WebsitesPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
 import { APP_ROUTES } from '@/constants/routes';
@@ -29,7 +30,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
               <Route element={<AppLayout />}>
                 <Route path={APP_ROUTES.DASHBOARD} element={<PlaceholderPage title="Dashboard" />} />
-                <Route path={APP_ROUTES.LEADS} element={<PlaceholderPage title="Leads" />} />
+                <Route path={APP_ROUTES.LEADS} element={<LeadsPage />} />
                 <Route
                   path={APP_ROUTES.FOLLOW_UPS}
                   element={<PlaceholderPage title="Follow-ups" />}

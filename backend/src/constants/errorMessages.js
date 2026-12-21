@@ -22,4 +22,18 @@ export const ERROR_MESSAGES = {
     ALREADY_EXISTS: 'A website with this name already exists',
     HAS_LEADS: 'Cannot delete website with existing leads. Deactivate it instead.',
   },
+  LEAD: {
+    INVALID_ID: 'Invalid lead ID',
+    NAME_REQUIRED: 'Lead name is required',
+    INVALID_PHONE: 'Phone number must be exactly 10 digits',
+    INVALID_EMAIL: 'Please provide a valid email address',
+    WEBSITE_REQUIRED: 'Website is required',
+    WEBSITE_NOT_FOUND: 'Selected website does not exist',
+    WEBSITE_INACTIVE: 'Cannot assign a new lead to an inactive website',
+    INVALID_STATUS: 'Invalid lead status',
+    INVALID_SOURCE: 'Invalid lead source',
+    INVALID_FOLLOW_UP_DATE: 'Invalid follow-up date',
+    FOLLOW_UP_DATE_IN_PAST: 'Follow-up date cannot be in the past',
+    NOT_FOUND: 'Lead not found',
+  },
 };

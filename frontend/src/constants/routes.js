@@ -18,4 +18,9 @@ export const API_ROUTES = {
     BASE: '/websites',
     byId: (id) => `/websites/${id}`,
   },
+  LEADS: {
+    BASE: '/leads',
+    byId: (id) => `/leads/${id}`,
+    status: (id) => `/leads/${id}/status`,
+  },
 };

@@ -15,4 +15,11 @@ export const ROUTES = {
     CREATE: '/',
     BY_ID: '/:id',
   },
+  LEADS: {
+    BASE: '/leads',
+    LIST: '/',
+    CREATE: '/',
+    BY_ID: '/:id',
+    STATUS: '/:id/status',
+  },
 };
